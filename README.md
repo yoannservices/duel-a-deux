@@ -59,19 +59,3 @@ Pour ajouter un duel : `DP.reg({ id, name, icon, desc, move, act, create(ctx) { 
 **Direction artistique** (passe 2, 2026-12-02) : table de jeu de club, le soir. Feutre vert sombre, bois noyer, filet laiton fin, titres en Georgia. Joueurs : pions de bois tournés sans yeux (J1 rouge brique, J2 bleu nuit). Choix des duels : 13 jetons sombres à icône au trait laiton. Accueil sobre, sans rideaux ni rayures ; pause sobre. Polices : système (Georgia pour les titres, Trebuchet MS / Segoe UI sinon), 14 px minimum pour l'interface. Les règles des duels ne sont pas modifiées.
 
 Pour lancer en local : ouvrir `index.html`, ou depuis `web/` `npx --yes http-server . -p 5180 -c-1 -o` puis http://localhost:5180/loisirs/duels-2-joueurs-tete-a-tete/.
-
-
----
-
-## Consignes pour les IA
-
-# TÃªte-Ã -tÃªte (ancien nom : Duel Party)
-
-Jeu 2D Ã  2 joueurs sur un clavier. HTML, CSS, JavaScript pur, canvas, sans dÃ©pendance ni build. DÃ©tails : `README.md`.
-
-- Lancer : ouvrir `index.html` (double-clic). En ligne : https://yoannservices.github.io/duel-party/
-- DÃ©pÃ´t git propre (`yoannservices/duel-party`, branche `main`, GitHub Pages Ã  la racine). Publier = `git push`, seulement sur demande, jamais forcÃ©. `publier.py` ne gÃ¨re pas ce dossier.
-- Seuls `theme.css` et `site.js` (menu Â« Projets Â») sont chargÃ©s depuis le site principal en URL absolue ; aucun autre `assets/` commun. Les rÃ¨gles Three.js de `web\CLAUDE.md` ne s'appliquent pas.
-- Touches lues par `event.code` (`KeyW/A/S/D` = ZQSD en AZERTY).
-- ParamÃ¨tres de test : `?game=<id>`, `&bot`, `?points=1`.
-- Ce fichier reste local (`.git/info/exclude`).
