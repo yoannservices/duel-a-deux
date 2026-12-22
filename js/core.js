@@ -27,12 +27,12 @@ const cv = document.getElementById('c');
 const g = cv.getContext('2d');
 let SC = 1;
 function resize() {
-  const r = Math.min(innerWidth / W, innerHeight / H);
+  const r = Math.min(innerWidth / W, (innerHeight - parseFloat(getComputedStyle(document.documentElement).paddingTop)) / H); // place de la barre du site
   cv.style.width = Math.floor(W * r) + 'px'; cv.style.height = Math.floor(H * r) + 'px';
   SC = r * Math.min(window.devicePixelRatio || 1, 2);
   cv.width = Math.round(W * SC); cv.height = Math.round(H * SC);
 }
-addEventListener('resize', resize); resize();
+addEventListener('resize', resize); addEventListener('load', resize); resize();
 cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(); DP.click((e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height); });
 
 /* ───────────── dessin ───────────── */
@@ -546,7 +546,7 @@ function drawControls(cx, y, def, i) {
 
 function drawMenu() {
   drawBoard();
-  serif('Tête-à-tête', W / 2, 150, 72, WOOD.paper, '400', 640);
+  serif('Duel à deux', W / 2, 150, 72, WOOD.paper, '400', 640);
   g.save(); g.globalAlpha = .8; g.strokeStyle = WOOD.brass; g.lineWidth = 1; g.beginPath();
   g.moveTo(W / 2 - 90, 196.5); g.lineTo(W / 2 + 90, 196.5); g.stroke(); g.restore();
   DP.text(g, `${DP.GAMES.length} duels · 2 joueurs · 1 clavier`, W / 2, 226, 16, WOOD.mute, 'center', '600');
@@ -560,10 +560,10 @@ function drawMenu() {
     DP.text(g, t, W / 2, y, 18, sel ? WOOD.paper : WOOD.mute, 'center', sel ? '700' : '600');
   });
   const tot = stats.matches ? `Victoires : J1 ${stats.w[0]} – ${stats.w[1]} J2  ·  ${stats.matches} matchs joués` : 'Haut / bas pour choisir · touche d\'action pour valider';
-  DP.text(g, tot, W / 2, 476, 14, WOOD.mute, 'center', '600');
-  DP.text(g, 'J1 : Z Q S D + E', 300, 506, 14, DP.LIGHT[0], 'center', '700');
-  DP.text(g, 'J2 : ← ↑ ↓ → + Entrée', 660, 506, 14, DP.LIGHT[1], 'center', '700');
-  DP.text(g, 'M : son · F : plein écran · Échap : pause', W / 2, 530, 14, WOOD.mute, 'center', '600');
+  DP.text(g, tot, W / 2, 468, 14, WOOD.mute, 'center', '600');
+  DP.text(g, 'J1 : Z Q S D + E', 300, 490, 14, DP.LIGHT[0], 'center', '700');
+  DP.text(g, 'J2 : ← ↑ ↓ → + Entrée', 660, 490, 14, DP.LIGHT[1], 'center', '700');
+  DP.text(g, 'M : son · F : plein écran · Échap : pause', W / 2, 511, 14, WOOD.mute, 'center', '600');
 }
 function drawPick() {
   drawBoard();

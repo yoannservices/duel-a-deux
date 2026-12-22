@@ -1,4 +1,4 @@
-# Duels à 2 – Tête-à-tête
+# Duel à deux
 
 (ancien nom : Duel Party)
 
