@@ -33,6 +33,7 @@ function resize() {
   cv.width = Math.round(W * SC); cv.height = Math.round(H * SC);
 }
 addEventListener('resize', resize); resize();
+cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(); DP.click((e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height); });
 
 /* ───────────── dessin ───────────── */
 DP.text = (c, s, x, y, size = 24, col = '#fff', align = 'center', weight = '800', maxW) => {
@@ -317,7 +318,7 @@ function musicTick() {
 let S = 'menu', st = 0, pausedFrom = null;
 let inst = null, ctx = null, result = null;
 const M = { target: cfg.target, scores: [0, 0], round: 0, hist: [], bag: [], last: null, cur: null, next: null, practice: false, value: 1, wins: [[], []] };
-let menuSel = 0, pickSel = 0, cnLast = 3, time = 0;
+let menuSel = 0, pauseSel = 0, pickSel = 0, cnLast = 3, time = 0;
 const TARGETS = [5, 10, 15, 20, 0];
 const stats = { matches: 0, w: [0, 0], rounds: 0 };
 try { Object.assign(stats, JSON.parse(localStorage.getItem('duelparty:stats') || '{}')); } catch (e) { /* ignoré */ }
@@ -371,7 +372,7 @@ function endMatch() {
   stats.matches++; if (w >= 0) stats.w[w]++; saveStats();
   DP.sfx('win');
 }
-function pauseGame() { if (S === 'play' || S === 'intro' || S === 'count' || S === 'result' || S === 'score') { pausedFrom = S; S = 'pause'; } }
+function pauseGame() { if (S === 'play' || S === 'intro' || S === 'count' || S === 'result' || S === 'score') { pausedFrom = S; S = 'pause'; pauseSel = 0; } }
 /* le menu « Projets » du site (assets/site.js) ne s'affiche que dans un menu du jeu, jamais pendant un duel */
 window.__pauseOpen = () => S === 'pause';
 window.__menuOpen = () => S === 'menu' || S === 'pick' || S === 'pause' || S === 'win';
@@ -381,6 +382,31 @@ function onEscape() {
   else pauseGame();
 }
 
+function updPause() {
+  const n = PAUSE().length;
+  if (IN[0].upP || IN[1].upP) { pauseSel = (pauseSel + n - 1) % n; DP.sfx('blip'); }
+  if (IN[0].downP || IN[1].downP) { pauseSel = (pauseSel + 1) % n; DP.sfx('blip'); }
+  if (uiBack) S = 'menu';
+  else if (anyAct()) {
+    DP.sfx('sel');
+    if (pauseSel === 0) S = pausedFrom;
+    else if (pauseSel === 1) { if (M.practice) begin(M.cur); else startMatch(); }
+    else if (pauseSel === 2) setSound(!soundOn);
+    else { S = 'menu'; menuSel = 0; }
+  }
+  uiOK = false; uiBack = false;
+}
+const PAUSE = () => ['Continuer', 'Recommencer', `Son : ${soundOn ? 'activé' : 'coupé'}`, 'Écran titre'];
+const MENU_Y = 276, MENU_H = 40, PAUSE_Y = 262, PAUSE_H = 42;
+/* souris : un clic sur une ligne la choisit et la valide */
+DP.click = (x, y) => {
+  const [y0, h, n] = S === 'menu' ? [MENU_Y, MENU_H, 5] : S === 'pause' ? [PAUSE_Y, PAUSE_H, 4] : [0, 1, 0];
+  const i = Math.round((y - y0) / h);
+  if (x < 300 || x > 660 || i < 0 || i >= n) return;
+  if (S === 'menu') menuSel = i; else pauseSel = i;
+  uiOK = true;
+};
+
 /* ───────────── mise à jour ───────────── */
 function update(dt) {
   time += dt;
@@ -388,8 +414,8 @@ function update(dt) {
   mus.mood = S === 'menu' || S === 'pick' || S === 'win' || S === 'score' || S === 'pause' ? 'menu'
     : (M.cur && M.cur.music === 'none' && (S === 'play' || S === 'result')) ? 'off' : 'play';
   if (S === 'menu') {
-    if (dirUp) { menuSel = (menuSel + 3) % 4; DP.sfx('blip'); }
-    if (dirDown) { menuSel = (menuSel + 1) % 4; DP.sfx('blip'); }
+    if (dirUp) { menuSel = (menuSel + 4) % 5; DP.sfx('blip'); }
+    if (dirDown) { menuSel = (menuSel + 1) % 5; DP.sfx('blip'); }
     if (menuSel === 1 && (dirL || dirR)) {
       const i = TARGETS.indexOf(cfg.target); cfg.target = TARGETS[(i + (dirR ? 1 : TARGETS.length - 1)) % TARGETS.length]; M.target = cfg.target; saveCfg(); DP.sfx('blip');
     }
@@ -399,7 +425,8 @@ function update(dt) {
       if (menuSel === 0) startMatch();
       else if (menuSel === 1) { const i = TARGETS.indexOf(cfg.target); cfg.target = TARGETS[(i + 1) % TARGETS.length]; M.target = cfg.target; saveCfg(); }
       else if (menuSel === 2) { S = 'pick'; st = 0; }
-      else setSound(!soundOn);
+      else if (menuSel === 3) setSound(!soundOn);
+      else location.href = '../../index.html'; // accueil du site, sur le PC comme en ligne
     }
   } else if (S === 'pick') {
     const n = DP.GAMES.length;
@@ -430,8 +457,6 @@ function update(dt) {
     st += dt;
     if (Math.random() < .5) DP.burst(DP.rnd(100, 860), DP.rnd(-10, 120), DP.pick(['#ff5470', '#3fa9ff', '#ffd166', '#6ee7a8', '#fff']), 1, 90, 2.4, 7, 220);
     if (st > 1.2 && anyAct()) startMatch();
-  } else if (S === 'pause') {
-    if (uiBack) { S = M.practice ? 'pick' : 'menu'; }
   }
   updFx(dt);
   uiOK = false; uiBack = false;
@@ -528,9 +553,9 @@ function drawMenu() {
   // les deux pions, de part et d'autre du titre
   DP.blob(g, 150, 152, 34, 0, 0);
   DP.blob(g, 810, 152, 34, 1, Math.PI);
-  const items = ['Jouer', `Victoire à :   ‹  ${cfg.target ? cfg.target + ' points' : 'sans limite'}  ›`, 'Choisir un duel', `Son :   ‹  ${soundOn ? 'activé' : 'coupé'}  ›`];
+  const items = ['Jouer', `Victoire à :   ‹  ${cfg.target ? cfg.target + ' points' : 'sans limite'}  ›`, 'Choisir un duel', `Son :   ‹  ${soundOn ? 'activé' : 'coupé'}  ›`, 'Quitter'];
   items.forEach((t, i) => {
-    const y = 288 + i * 44, sel = i === menuSel;
+    const y = MENU_Y + i * MENU_H, sel = i === menuSel;
     if (sel) panel(300, y - 18, 360, 36, 6);
     DP.text(g, t, W / 2, y, 18, sel ? WOOD.paper : WOOD.mute, 'center', sel ? '700' : '600');
   });
@@ -658,11 +683,13 @@ function drawWin() {
 }
 function drawPause() {
   g.fillStyle = 'rgba(10,16,13,.78)'; g.fillRect(0, 0, W, H);
-  panel(250, 130, 460, 250, 8);
-  serif('Pause', W / 2, 196, 56, WOOD.paper, '400');
-  DP.text(g, 'Échap ou P : continuer', W / 2, 268, 18, WOOD.paper, 'center', '700');
-  DP.text(g, 'Retour arrière : quitter la partie', W / 2, 306, 16, WOOD.mute, 'center', '600');
-  DP.text(g, `M : son ${soundOn ? 'activé' : 'coupé'}  ·  F : plein écran`, W / 2, 344, 14, WOOD.mute, 'center', '600');
+  panel(250, 130, 460, 310, 8);
+  serif('Pause', W / 2, 190, 52, WOOD.paper, '400');
+  PAUSE().forEach((t, i) => {
+    const y = PAUSE_Y + i * PAUSE_H, sel = i === pauseSel;
+    if (sel) { g.lineWidth = 1; g.strokeStyle = WOOD.brass; DP.rrect(g, 300.5, y - 17.5, 360, 35, 6); g.stroke(); }
+    DP.text(g, t, W / 2, y, 18, sel ? WOOD.paper : WOOD.mute, 'center', sel ? '700' : '600');
+  });
 }
 function draw() {
   g.setTransform(SC, 0, 0, SC, 0, 0);
@@ -691,7 +718,7 @@ function frame(ts) {
   requestAnimationFrame(frame);
   const dt = Math.min(.033, (ts - last) / 1000 || .016); last = ts;
   pollInput(dt);
-  if (S !== 'pause') update(dt); else { uiOK = false; if (uiBack) { S = M.practice ? 'pick' : 'menu'; } uiBack = false; }
+  if (S !== 'pause') update(dt); else updPause();
   draw(); musicTick();
 }
 DP.start = () => {
