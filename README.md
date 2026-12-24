@@ -4,7 +4,7 @@
 
 13 mini-duels qui s'enchaînent, à **deux sur le même clavier**. Aucune installation : ça se joue dans le navigateur.
 
-**▶ Jouer : https://yoannservices.github.io/duel-party/**
+**▶ Jouer : https://yoannservices.github.io/duel-a-deux/**
 
 ## Touches
 
