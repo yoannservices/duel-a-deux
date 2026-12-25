@@ -1,6 +1,6 @@
 # Duel à deux
 
-Version : 1.0.1 (2026-12-25)
+Version : 1.0.2 (2026-12-25)
 
 (ancien nom : Duel Party)
 
@@ -65,7 +65,3 @@ Pour lancer en local : ouvrir `index.html`, ou depuis `public/web/` `python -m h
 ## Menus
 
 - **Menus (2026-12-22)** : pause = Continuer, Recommencer, Son, Écran titre (haut/bas puis action, ou clic). Menu = Jouer, Victoire à, Choisir un duel, Son, Quitter (`../../index.html`).
-
-## Consignes pour les IA
-
-- Exceptions de touches (KEY-02) : `M` : son.
