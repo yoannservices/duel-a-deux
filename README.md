@@ -1,5 +1,7 @@
 # Duel à deux
 
+Version : 1.0.0 (2026-12-25)
+
 (ancien nom : Duel Party)
 
 13 mini-duels qui s'enchaînent, à **deux sur le même clavier**. Aucune installation : ça se joue dans le navigateur.
@@ -58,7 +60,7 @@ Pour ajouter un duel : `DP.reg({ id, name, icon, desc, move, act, create(ctx) { 
 
 **Direction artistique** (passe 2, 2026-12-02) : table de jeu de club, le soir. Feutre vert sombre, bois noyer, filet laiton fin, titres en Georgia. Joueurs : pions de bois tournés sans yeux (J1 rouge brique, J2 bleu nuit). Choix des duels : 13 jetons sombres à icône au trait laiton. Accueil sobre, sans rideaux ni rayures ; pause sobre. Polices : système (Georgia pour les titres, Trebuchet MS / Segoe UI sinon), 14 px minimum pour l'interface. Les règles des duels ne sont pas modifiées.
 
-Pour lancer en local : ouvrir `index.html`, ou depuis `web/` `npx --yes http-server . -p 5180 -c-1 -o` puis http://localhost:5180/loisirs/duel-a-deux/.
+Pour lancer en local : ouvrir `index.html`, ou depuis `public/web/` `npx --yes http-server . -p 5180 -c-1 -o` puis http://localhost:5180/loisirs/duel-a-deux/.
 
 ## Menus
 

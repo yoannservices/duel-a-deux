@@ -550,6 +550,7 @@ function drawMenu() {
   g.save(); g.globalAlpha = .8; g.strokeStyle = WOOD.brass; g.lineWidth = 1; g.beginPath();
   g.moveTo(W / 2 - 90, 196.5); g.lineTo(W / 2 + 90, 196.5); g.stroke(); g.restore();
   DP.text(g, `${DP.GAMES.length} duels · 2 joueurs · 1 clavier`, W / 2, 226, 16, WOOD.mute, 'center', '600');
+  DP.text(g, 'v' + (document.querySelector('meta[name="version"]')?.content || '?'), W / 2, 248, 14, WOOD.mute, 'center', '600');
   // les deux pions, de part et d'autre du titre
   DP.blob(g, 150, 152, 34, 0, 0);
   DP.blob(g, 810, 152, 34, 1, Math.PI);
